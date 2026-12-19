@@ -1,0 +1,9 @@
+import sys
+import os
+
+# Путь к папке проекта (на PythonAnywhere будет /home/твой_логин/gghub)
+project_home = os.path.dirname(os.path.abspath(__file__))
+if project_home not in sys.path:
+    sys.path.insert(0, project_home)
+
+from app import app as application

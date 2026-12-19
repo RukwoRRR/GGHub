@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Админ-панель</h2>
+
+<div class="stats">
+    <div class="stat-card"><h3>{{ stats.users }}</h3><p>Пользователей</p></div>
+    <div class="stat-card"><h3>{{ stats.threads }}</h3><p>Обсуждений</p></div>
+    <div class="stat-card"><h3>{{ stats.screenshots }}</h3><p>Скриншотов</p></div>
+    <div class="stat-card"><h3>{{ stats.guides }}</h3><p>Гайдов</p></div>
+    <div class="stat-card"><h3>{{ stats.reports_open }}</h3><p>Открытых жалоб</p></div>
+    <div class="stat-card"><h3>{{ stats.banned }}</h3><p>Забанено</p></div>
+</div>
+
+<div class="admin-links">
+    <a href="{{ url_for('admin.users') }}" class="link-card">👥 Пользователи</a>
+    <a href="{{ url_for('admin.reports') }}" class="link-card">⚠ Жалобы</a>
+</div>
+
+<h3 style="margin-top:2rem;">Последние открытые жалобы</h3>
+{% if reports %}
+    {% for r in reports %}
+        <div class="comment" style="margin-top:0.8rem;">
+            <div class="comment-meta">
+                <strong>{{ r.target_type }} #{{ r.target_id }}</strong>
+                <span>{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+            </div>
+            <p>{{ r.reason }}</p>
+        </div>
+    {% endfor %}
+{% else %}
+    <p class="empty-state">Открытых жалоб нет.</p>
+{% endif %}
+{% endblock %}

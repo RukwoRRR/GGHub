@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <h1>Добро пожаловать в GGHub</h1>
+    <p>Сообщество геймеров: обсуждай, делись скриншотами, читай гайды.</p>
+</section>
+
+<section class="stats">
+    <div class="stat-card">
+        <h3>{{ stats.users }}</h3>
+        <p>Пользователей</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ stats.threads }}</h3>
+        <p>Обсуждений</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ stats.screenshots }}</h3>
+        <p>Скриншотов</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ stats.guides }}</h3>
+        <p>Гайдов</p>
+    </div>
+</section>
+
+<section class="quick-links">
+    <h2>Разделы</h2>
+    <div class="links-grid">
+        <a href="{{ url_for('main.forum_list') }}" class="link-card">💬 Обсуждения</a>
+        <a href="{{ url_for('screenshots.gallery') }}" class="link-card">📸 Скриншоты</a>
+        <a href="{{ url_for('guides.guide_list') }}" class="link-card">📖 Гайды</a>
+    </div>
+</section>
+
+<section class="latest-section">
+    <h2>Последние обсуждения</h2>
+    {% if latest_threads %}
+        <div class="thread-list">
+            {% for t in latest_threads %}
+                <div class="thread-card">
+                    <a href="{{ url_for('main.forum_thread', thread_id=t.id) }}" class="thread-title">{{ t.title }}</a>
+                    <div class="thread-meta">
+                        <span class="tag">{{ t.game_tag }}</span>
+                        <span>Автор: {{ t.author.username }}</span>
+                        <span>{{ t.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">Тем пока нет.</p>
+    {% endif %}
+</section>
+
+<section class="latest-section">
+    <h2>Свежие скриншоты</h2>
+    {% if latest_screenshots %}
+        <div class="screenshot-grid">
+            {% for s in latest_screenshots %}
+                <div class="screenshot-card">
+                    <img src="{{ url_for('static', filename='uploads/' ~ s.filename) }}"
+                         onerror="this.src='{{ url_for('static', filename='uploads/placeholder.svg') }}'">
+                    <div class="screenshot-info">
+                        <span class="tag">{{ s.game_tag }}</span>
+                        <p class="screenshot-desc">{{ s.description or 'Без описания' }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">Скриншотов пока нет.</p>
+    {% endif %}
+</section>
+
+<section class="latest-section">
+    <h2>Новые гайды</h2>
+    {% if latest_guides %}
+        <div class="guide-list">
+            {% for g in latest_guides %}
+                <div class="guide-card">
+                    <div class="guide-header">
+                        {% if g.is_pinned %}<span class="pin-badge">📌 Закреплён</span>{% endif %}
+                        <a href="{{ url_for('guides.guide_view', guide_id=g.id) }}" class="guide-title">{{ g.title }}</a>
+                    </div>
+                    <div class="guide-meta">
+                        <span class="tag">{{ g.category }}</span>
+                        <span>Автор: {{ g.author.username }}</span>
+                        <span>⭐ {{ g.rating }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">Гайдов пока нет.</p>
+    {% endif %}
+</section>
+{% endblock %}

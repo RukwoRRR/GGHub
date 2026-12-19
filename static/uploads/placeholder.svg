@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250">
+  <rect width="400" height="250" fill="#1a1a24"/>
+  <text x="50%" y="50%" font-family="Arial" font-size="18" fill="#606070"
+        text-anchor="middle" dominant-baseline="middle">Нет изображения</text>
+</svg>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Гайды и подсказки</h2>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('guides.guide_new') }}" class="btn btn-primary btn-inline">+ Новый гайд</a>
+    {% endif %}
+</div>
+
+<form method="GET" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Поиск по гайдам..." class="form-input">
+    <select name="category" class="form-input">
+        <option value="">Все категории</option>
+        {% for c in categories %}
+            <option value="{{ c }}" {% if c == selected_category %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-inline">Найти</button>
+</form>
+
+{% if guides %}
+    <div class="guide-list">
+        {% for guide in guides %}
+            <div class="guide-card">
+                <div class="guide-header">
+                    {% if guide.is_pinned %}
+                        <span class="pin-badge">📌 Закреплён</span>
+                    {% endif %}
+                    <a href="{{ url_for('guides.guide_view', guide_id=guide.id) }}" class="guide-title">
+                        {{ guide.title }}
+                    </a>
+                </div>
+                <p class="guide-preview">{{ guide.body[:200] }}{% if guide.body|length > 200 %}...{% endif %}</p>
+                <div class="guide-meta">
+                    <span class="tag">{{ guide.category }}</span>
+                    <span>Автор: {{ guide.author.username }}</span>
+                    <span>{{ guide.created_at.strftime('%d.%m.%Y') }}</span>
+                    <span>⭐ {{ guide.rating }} ({{ guide.rating_count }})</span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="empty-state">Гайдов пока нет.</p>
+{% endif %}
+{% endblock %}

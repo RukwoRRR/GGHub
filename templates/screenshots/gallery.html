@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Скриншоты</h2>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('screenshots.upload') }}" class="btn btn-primary btn-inline">+ Загрузить</a>
+    {% endif %}
+</div>
+
+<form method="GET" class="filter-bar">
+    <select name="tag" class="form-input">
+        <option value="">Все игры</option>
+        {% for t in tags %}
+            <option value="{{ t }}" {% if t == selected_tag %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-inline">Фильтр</button>
+</form>
+
+{% if screenshots %}
+    <div class="screenshot-grid">
+        {% for shot in screenshots %}
+            <div class="screenshot-card">
+                <img src="{{ url_for('static', filename='uploads/' ~ shot.filename) }}"
+                     alt="{{ shot.description or 'Скриншот' }}"
+                     onerror="this.src='{{ url_for('static', filename='uploads/placeholder.svg') }}'">
+                <div class="screenshot-info">
+                    <span class="tag">{{ shot.game_tag }}</span>
+                    <p class="screenshot-desc">{{ shot.description or 'Без описания' }}</p>
+                    <div class="screenshot-meta">
+                        <span>{{ shot.author.username }}</span>
+                        <button class="like-btn {% if shot.id in liked_ids %}liked{% endif %}"
+                                data-id="{{ shot.id }}"
+                                {% if not current_user.is_authenticated %}disabled title="Войдите, чтобы лайкать"{% endif %}>
+                            ❤ <span class="like-count">{{ shot.likes_count }}</span>
+                        </button>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <details class="report-box">
+                        <summary>Пожаловаться</summary>
+                        <form method="POST" action="{{ url_for('main.report_create') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="target_type" value="screenshot">
+                            <input type="hidden" name="target_id" value="{{ shot.id }}">
+                            <textarea name="reason" rows="2" class="form-input" placeholder="Причина..." required minlength="5"></textarea>
+                            <button type="submit" class="btn btn-secondary btn-inline btn-sm">Отправить</button>
+                        </form>
+                    </details>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="empty-state">Скриншотов пока нет.</p>
+{% endif %}
+
+<script>
+document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        const id = btn.dataset.id;
+        const resp = await fetch(`/screenshots/${id}/like`, {
+            method: 'POST',
+            headers: {'X-CSRFToken': csrfToken}
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            btn.querySelector('.like-count').textContent = data.likes;
+            btn.classList.toggle('liked', data.liked);
+        }
+    });
+});
+</script>
+{% endblock %}

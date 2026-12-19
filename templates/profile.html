@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Профиль: {{ current_user.username }}</h2>
+    {% if current_user.is_admin %}
+        <span class="tag" style="background:#3a2a1a;color:#ffb347;">ADMIN</span>
+    {% endif %}
+</div>
+
+<div class="profile-info">
+    <p><strong>Email:</strong> {{ current_user.email }}</p>
+    <p><strong>Роль:</strong> {{ 'Администратор' if current_user.is_admin else 'Пользователь' }}</p>
+    <p><strong>Дата регистрации:</strong> {{ current_user.created_at.strftime('%d.%m.%Y') }}</p>
+</div>
+
+<section class="profile-section">
+    <h3>Мои обсуждения ({{ threads|length }})</h3>
+    {% if threads %}
+        {% for t in threads %}
+            <div class="thread-card" style="margin-bottom:0.6rem;">
+                <a href="{{ url_for('main.forum_thread', thread_id=t.id) }}" class="thread-title">{{ t.title }}</a>
+                <div class="thread-meta">
+                    <span class="tag">{{ t.game_tag }}</span>
+                    <span>{{ t.created_at.strftime('%d.%m.%Y') }}</span>
+                    <form method="POST" action="{{ url_for('main.thread_delete', thread_id=t.id) }}" style="display:inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-secondary btn-inline btn-sm">Удалить</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty-state">Тем нет.</p>
+    {% endif %}
+</section>
+
+<section class="profile-section">
+    <h3>Мои скриншоты ({{ screenshots|length }})</h3>
+    {% if screenshots %}
+        <div class="screenshot-grid">
+            {% for s in screenshots %}
+                <div class="screenshot-card">
+                    <img src="{{ url_for('static', filename='uploads/' ~ s.filename) }}"
+                         onerror="this.src='{{ url_for('static', filename='uploads/placeholder.svg') }}'">
+                    <div class="screenshot-info">
+                        <span class="tag">{{ s.game_tag }}</span>
+                        <form method="POST" action="{{ url_for('screenshots.delete', shot_id=s.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-secondary btn-inline btn-sm">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">Скриншотов нет.</p>
+    {% endif %}
+</section>
+
+<section class="profile-section">
+    <h3>Мои гайды ({{ guides|length }})</h3>
+    {% if guides %}
+        {% for g in guides %}
+            <div class="guide-card" style="margin-bottom:0.6rem;">
+                <a href="{{ url_for('guides.guide_view', guide_id=g.id) }}" class="guide-title">{{ g.title }}</a>
+                <div class="guide-meta">
+                    <span class="tag">{{ g.category }}</span>
+                    <span>⭐ {{ g.rating }}</span>
+                    <form method="POST" action="{{ url_for('guides.guide_delete', guide_id=g.id) }}" style="display:inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-secondary btn-inline btn-sm">Удалить</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty-state">Гайдов нет.</p>
+    {% endif %}
+</section>
+{% endblock %}

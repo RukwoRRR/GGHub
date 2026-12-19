@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a href="{{ url_for('admin.dashboard') }}" class="back-link">← В админку</a>
+<h2>Жалобы</h2>
+
+{% if reports %}
+    <div class="thread-list">
+        {% for r in reports %}
+            <div class="thread-card">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                    <div>
+                        <strong>{{ r.target_type }} #{{ r.target_id }}</strong>
+                        <span class="tag">{{ r.status }}</span>
+                    </div>
+                    <span class="thread-meta">{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                <p style="margin-top:0.5rem;">{{ r.reason }}</p>
+                {% if r.status == 'open' %}
+                    <div style="margin-top:0.7rem;display:flex;gap:0.5rem;">
+                        <form method="POST" action="{{ url_for('admin.report_action', report_id=r.id, action='resolve') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary btn-inline btn-sm">Решено</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.report_action', report_id=r.id, action='dismiss') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-secondary btn-inline btn-sm">Отклонить</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="empty-state">Жалоб нет.</p>
+{% endif %}
+{% endblock %}

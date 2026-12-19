@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a href="{{ url_for('admin.dashboard') }}" class="back-link">← В админку</a>
+<h2>Пользователи</h2>
+
+<div class="thread-list">
+    {% for u in users %}
+        <div class="thread-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+                <div>
+                    <strong>{{ u.username }}</strong>
+                    <span class="thread-meta">({{ u.email }})</span>
+                    {% if u.is_admin %}<span class="tag">ADMIN</span>{% endif %}
+                    {% if u.is_banned %}<span class="tag" style="background:#4a1f1f;color:#ff6b6b;">ЗАБАНЕН</span>{% endif %}
+                </div>
+                <form method="POST" action="{{ url_for('admin.user_ban', user_id=u.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary btn-inline btn-sm">
+                        {{ 'Разбанить' if u.is_banned else 'Забанить' }}
+                    </button>
+                </form>
+            </div>
+            <div class="thread-meta">
+                <span>Регистрация: {{ u.created_at.strftime('%d.%m.%Y') }}</span>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

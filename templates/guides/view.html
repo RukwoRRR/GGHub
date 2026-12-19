@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a href="{{ url_for('guides.guide_list') }}" class="back-link">← К гайдам</a>
+
+<article class="guide-full">
+    <div class="guide-top">
+        <h2>
+            {% if guide.is_pinned %}📌 {% endif %}
+            {{ guide.title }}
+        </h2>
+        <div class="guide-actions">
+            {% if current_user.is_authenticated and (current_user.id == guide.author_id or current_user.is_admin) %}
+                <a href="{{ url_for('guides.guide_edit', guide_id=guide.id) }}" class="btn btn-secondary btn-inline">✏ Редактировать</a>
+            {% endif %}
+            {% if current_user.is_authenticated and current_user.is_admin %}
+                <form method="POST" action="{{ url_for('guides.guide_pin', guide_id=guide.id) }}" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary btn-inline">
+                        {{ '📌 Открепить' if guide.is_pinned else '📌 Закрепить' }}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="thread-meta">
+        <span class="tag">{{ guide.category }}</span>
+        <span>Автор: {{ guide.author.username }}</span>
+        <span>{{ guide.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+    </div>
+
+    <div class="guide-body">{{ guide.body }}</div>
+
+    <div class="guide-rating">
+        <span class="rating-value" id="rating-value">⭐ {{ guide.rating }}</span>
+        <span class="rating-count" id="rating-count">({{ guide.rating_count }} голосов)</span>
+        {% if current_user.is_authenticated %}
+            <button class="btn btn-primary btn-inline" id="vote-btn">Полезно</button>
+        {% else %}
+            <span class="login-prompt-inline">
+                <a href="{{ url_for('auth.login', next=request.path) }}">Войдите</a>, чтобы оценить
+            </span>
+        {% endif %}
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <details class="report-box">
+        <summary>Пожаловаться на гайд</summary>
+        <form method="POST" action="{{ url_for('main.report_create') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="target_type" value="guide">
+            <input type="hidden" name="target_id" value="{{ guide.id }}">
+            <textarea name="reason" rows="2" class="form-input" placeholder="Причина жалобы..." required minlength="5"></textarea>
+            <button type="submit" class="btn btn-secondary btn-inline">Отправить жалобу</button>
+        </form>
+    </details>
+    {% endif %}
+</article>
+
+<script>
+const voteBtn = document.getElementById('vote-btn');
+if (voteBtn) {
+    voteBtn.addEventListener('click', async () => {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        const resp = await fetch('{{ url_for("guides.guide_vote", guide_id=guide.id) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({value: 1})
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            document.getElementById('rating-value').textContent = '⭐ ' + data.rating;
+            document.getElementById('rating-count').textContent = '(' + data.rating_count + ' голосов)';
+            voteBtn.textContent = data.voted ? 'Голос учтён ✓' : 'Полезно';
+        } else {
+            console.error('Ошибка голосования:', resp.status);
+        }
+    });
+}
+</script>
+{% endblock %}
